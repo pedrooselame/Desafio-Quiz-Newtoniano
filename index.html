@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's Physics Quest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .question-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #FFD700;
+        }
+
+        .question {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .option.correct {
+            background: rgba(76, 175, 80, 0.3);
+            border-color: #4CAF50;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: rgba(244, 67, 54, 0.3);
+            border-color: #f44336;
+            animation: incorrectShake 0.6s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #FFD700;
+        }
+
+        .feedback.correct {
+            border-left-color: #4CAF50;
+        }
+
+        .feedback.incorrect {
+            border-left-color: #f44336;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #333;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 4px;
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #FFD700;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .celebration {
+            animation: celebrate 2s ease-in-out infinite;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .start-screen p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .physics-emoji {
+            font-size: 2em;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">⚡ Newton's Physics Quest ⚡</h1>
+            <p class="subtitle">Domine os conceitos da Mecânica Newtoniana!</p>
+        </div>
+
+        <div id="startScreen" class="start-screen">
+            <p>Bem-vindo ao desafio da Física! Teste seus conhecimentos sobre as Leis de Newton, inércia, força, massa e muito mais.</p>
+            <p><span class="physics-emoji">🚀</span> 15 questões desafiadoras <span class="physics-emoji">⚖️</span></p>
+            <p><span class="physics-emoji">🎯</span> Sistema de pontuação dinâmico <span class="physics-emoji">📊</span></p>
+            <button class="btn" onclick="startGame()">Iniciar Aventura Física!</button>
+        </div>
+
+        <div id="gameScreen" class="hidden">
+            <div class="score-board">
+                <div class="score-item">
+                    <div>Questão</div>
+                    <div class="score-value" id="currentQuestion">1/15</div>
+                </div>
+                <div class="score-item">
+                    <div>Pontuação</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div>Acertos</div>
+                    <div class="score-value" id="correct">0</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-container">
+                <div class="question" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div id="feedback" class="feedback hidden"></div>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Próxima Questão</button>
+            </div>
+        </div>
+
+        <div id="finalScreen" class="final-screen hidden">
+            <div class="celebration">
+                <h2>🎉 Parabéns! 🎉</h2>
+                <div class="final-score" id="finalScore"></div>
+                <div id="finalMessage"></div>
+                <p style="margin: 20px 0;">Você completou o Newton's Physics Quest!</p>
+                <button class="btn" onclick="restartGame()">Jogar Novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "🚗 Um carro em movimento constante em linha reta. Qual Lei de Newton explica por que ele continua se movendo mesmo sem acelerar?",
+                options: [
+                    "Primeira Lei (Princípio da Inércia)",
+                    "Segunda Lei (F = ma)",
+                    "Terceira Lei (Ação e Reação)",
+                    "Nenhuma das anteriores"
+                ],
+                correct: 0,
+                explanation: "A Primeira Lei (Inércia) afirma que um corpo em movimento tende a continuar em movimento em linha reta, a menos que uma força externa atue sobre ele!"
+            },
+            {
+                question: "⚽ Durante um jogo de futebol, um jogador chuta a bola com força. O que representa a 'massa' da bola nesta situação?",
+                options: [
+                    "A velocidade que a bola adquire",
+                    "A força aplicada pelo jogador",
+                    "A resistência da bola à mudança de movimento",
+                    "A direção do movimento da bola"
+                ],
+                correct: 2,
+                explanation: "A massa é a medida da inércia - a resistência que um corpo oferece à mudança de movimento. Quanto maior a massa, maior a resistência!"
+            },
+            {
+                question: "🎯 Se aplicarmos a mesma força em duas bolas, uma de ping-pong e uma de boliche, o que acontece?",
+                options: [
+                    "Ambas terão a mesma aceleração",
+                    "A bola de ping-pong terá maior aceleração",
+                    "A bola de boliche terá maior aceleração",
+                    "Nenhuma das duas se moverá"
+                ],
+                correct: 1,
+                explanation: "Pela Segunda Lei (F = ma), para a mesma força, menor massa resulta em maior aceleração! A bola de ping-pong é muito mais leve."
+            },
+            {
+                question: "🚀 Qual é a diferença fundamental entre velocidade e aceleração?",
+                options: [
+                    "Velocidade mede distância, aceleração mede tempo",
+                    "Velocidade é constante, aceleração é variável",
+                    "Velocidade mede quanto espaço é percorrido no tempo, aceleração mede como a velocidade muda no tempo",
+                    "Não há diferença significativa"
+                ],
+                correct: 2,
+                explanation: "Perfeito! Velocidade é quanto espaço você percorre por tempo, enquanto aceleração é o quanto sua velocidade está mudando por tempo!"
+            },
+            {
+                question: "⚖️ Na Terceira Lei de Newton (Ação e Reação), quando você empurra uma parede, o que acontece?",
+                options: [
+                    "A parede não exerce força sobre você",
+                    "A parede exerce mais força que você",
+                    "Você exerce mais força que a parede",
+                    "A parede exerce uma força igual e oposta sobre você"
+                ],
+                correct: 3,
+                explanation: "A Terceira Lei garante que a parede empurra você com a mesma força que você empurra ela, mas em direção oposta!"
+            },
+            {
+                question: "🏃‍♂️ A quantidade de movimento (momento linear) de um atleta é dada por:",
+                options: [
+                    "p = m × a",
+                    "p = F × t",
+                    "p = m × v",
+                    "p = ½mv²"
+                ],
+                correct: 2,
+                explanation: "Quantidade de movimento p = massa × velocidade. É o 'estado de movimento' do corpo e se conserva no espaço!"
+            },
+            {
+                question: "⚡ A energia cinética de um objeto em movimento é:",
+                options: [
+                    "Ec = ½mv²",
+                    "Ec = ma",
+                    "Ec = mv",
+                    "Ec = Ft"
+                ],
+                correct: 0,
+                explanation: "Energia cinética Ec = ½mv². É a 'qualidade energética' de um sistema em movimento que pode se conservar e transformar!"
+            },
+            {
+                question: "🛸 Se um objeto tem massa 4 vezes maior que outro, mas mesma quantidade de movimento, sua velocidade será:",
+                options: [
+                    "4 vezes maior",
+                    "4 vezes menor",
+                    "2 vezes maior",
+                    "2 vezes menor"
+                ],
+                correct: 1,
+                explanation: "Para mesma quantidade de movimento (p = mv), se a massa é 4 vezes maior, a velocidade deve ser 4 vezes menor para manter p constante!"
+            },
+            {
+                question: "🎪 Um malabarista lança bolas para cima. Qual força está sempre atuando nas bolas?",
+                options: [
+                    "Apenas a força do lançamento",
+                    "Apenas a força de resistência do ar",
+                    "A força gravitacional (peso)",
+                    "Nenhuma força após o lançamento"
+                ],
+                correct: 2,
+                explanation: "A força gravitacional (peso) sempre atua, puxando as bolas para baixo. É isso que faz elas pararem de subir e voltarem!"
+            },
+            {
+                question: "🚂 Um trem em movimento colide com um carro parado. Sobre as forças na colisão:",
+                options: [
+                    "As forças são iguais em magnitude",
+                    "O carro exerce mais força no trem",
+                    "Não há forças envolvidas",
+                    "O trem exerce mais força no carro"
+                ],
+                correct: 0,
+                explanation: "Terceira Lei! As forças são sempre iguais em magnitude. A diferença está nos efeitos (acelerações) devido às diferentes massas!"
+            },
+            {
+                question: "🎳 Em um jogo de boliche, o que NÃO é uma força?",
+                options: [
+                    "O empurrão da sua mão na bola",
+                    "O impacto da bola nos pinos",
+                    "O atrito da bola com o chão",
+                    "A quantidade de movimento da bola"
+                ],
+                correct: 3,
+                explanation: "Quantidade de movimento NÃO é uma força! É um 'estado' do corpo que pode ser alterado por forças. Importante não confundir!"
+            },
+            {
+                question: "🌟 Segundo Newton, A inércia é uma propriedade de qual característica dos corpos?",
+                options: [
+                    "Da Velocidade",
+                    "Da Quantidade de Movimento",
+                    "Da Massa",
+                    "Da Energia"
+                ],
+                correct: 2,
+                explanation: "Newton disse: Newton fala explicitamente que inércia é uma 'Força Inata da Matéria'. Lembre-se, um poder de resistir a mudança!"
+            },
+            {
+                question: "🔄 O que significa 'a massa persevera o estado de movimento'?",
+                options: [
+                    "A massa sempre aumenta com o movimento",
+                    "A massa resiste a mudanças no seu estado de movimento",
+                    "A massa determina a direção do movimento",
+                    "A massa não tem relação com movimento"
+                ],
+                correct: 1,
+                explanation: "A massa tem inércia - ela 'persevera' (mantém) seu estado atual, seja de repouso ou movimento, resistindo a mudanças!"
+            },
+            {
+                question: "⚡ Na fórmula F = ma, se dobrarmos a massa e mantivermos a força constante:",
+                options: [
+                    "A aceleração fica pela metade",
+                    "A aceleração dobra",
+                    "A aceleração não muda",
+                    "A aceleração se torna zero"
+                ],
+                correct: 0,
+                explanation: "Se F = ma e F é constante, quando m dobra, a deve ficar pela metade para manter a igualdade. Massa e aceleração são inversamente proporcionais!"
+            },
+            {
+                question: "🎯 O grande insight da Mecânica Newtoniana foi entender que:",
+                options: [
+                    "Força é proporcional à velocidade",
+                    "Força é proporcional à aceleração",
+                    "Força é proporcional à posição",
+                    "Força é independente do movimento"
+                ],
+                correct: 1,
+                explanation: "Revolucionário! Newton mostrou que força não depende da velocidade, mas da aceleração - a taxa de mudança do movimento!"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let gameState = 'start'; // start, playing, finished
+
+        function startGame() {
+            gameState = 'playing';
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+            
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('finalScreen').classList.add('hidden');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Update progress
+            document.getElementById('currentQuestion').textContent = `${currentQuestionIndex + 1}/15`;
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            feedback.classList.add('hidden');
+            nextBtn.style.display = 'none';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Disable further clicks
+            options.forEach(option => option.onclick = null);
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `<strong>🎉 Correto!</strong><br>${question.explanation}`;
+                correctAnswers++;
+                score += 100;
+                
+                // Bonus points for speed (this is simplified)
+                if (currentQuestionIndex < 5) score += 20;
+                else if (currentQuestionIndex < 10) score += 10;
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedback.className = 'feedback incorrect';
+                feedback.innerHTML = `<strong>❌ Ops!</strong><br>A resposta correta era: <strong>${question.options[question.correct]}</strong><br>${question.explanation}`;
+            }
+            
+            feedback.classList.remove('hidden');
+            nextBtn.style.display = 'block';
+            
+            // Update display
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= questions.length) {
+                showFinalScreen();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showFinalScreen() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+            
+            const finalScore = document.getElementById('finalScore');
+            const finalMessage = document.getElementById('finalMessage');
+            
+            finalScore.textContent = `${score} pontos`;
+            
+            const percentage = (correctAnswers / questions.length) * 100;
+            
+            let message;
+            let emoji;
+            
+            if (percentage >= 90) {
+                message = "🏆 FÍSICO EXPERT! Você domina a Mecânica Newtoniana!";
+                emoji = "🧠⚡";
+            } else if (percentage >= 70) {
+                message = "🎯 MUITO BOM! Você tem uma ótima compreensão dos conceitos!";
+                emoji = "🚀📚";
+            } else if (percentage >= 50) {
+                message = "📖 BOM TRABALHO! Continue estudando para melhorar ainda mais!";
+                emoji = "💪🔧";
+            } else {
+                message = "🌟 CONTINUE PRATICANDO! A Física é questão de treino!";
+                emoji = "⚗️🔬";
+            }
+            
+            finalMessage.innerHTML = `
+                <p style="font-size: 1.3em; margin: 20px 0;">${emoji}</p>
+                <p style="font-size: 1.2em; margin-bottom: 15px;">${message}</p>
+                <p><strong>Acertos:</strong> ${correctAnswers} de ${questions.length} (${percentage.toFixed(1)}%)</p>
+            `;
+        }
+
+        function restartGame() {
+            // Shuffle questions for replay
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+            
+            startGame();
+        }
+
+        // Initialize the game on load
+        window.onload = function() {
+            // Shuffle questions initially
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+        };
+    </script>
+</body>
+</html>
